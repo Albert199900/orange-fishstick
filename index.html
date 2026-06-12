@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI ya Mkurugenzi Albert</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1e1e2e; color: #cdd6f4; max-width: 600px; margin: 50px auto; padding: 20px; }
+        #chat { height: 300px; border: 1px solid #45475a; padding: 10px; overflow-y: scroll; margin-bottom: 10px; background: #313244; border-radius: 5px; }
+        input { width: 75%; padding: 10px; background: #45475a; border: none; color: white; border-radius: 5px; }
+        button { width: 20%; padding: 10px; background: #a6e3a1; color: #11111b; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>Chat na AI Yako Binafsi (Bure No API Key)</h2>
+    <div id="chat"></div>
+    <input type="text" id="msg" placeholder="Andika ujumbe wako hapa...">
+    <button onclick="tuma()">Tuma</button>
+
+    <script>
+        async function tuma() {
+            let input = document.getElementById('msg');
+            let chat = document.getElementById('chat');
+            let userMsg = input.value;
+            if(!userMsg) return;
+            chat.innerHTML += `<b>Wewe:</b> ${userMsg}<br>`;
+            input.value = '';
+            
+            try {
+                // Hapa tunaunganisha moja kwa moja na seva ya Ollama ya ndani
+                let res = await fetch('http://localhost:11434/api/generate', {
+                    method: 'POST',
+                    body: JSON.stringify({ model: 'llama3', prompt: userMsg, stream: false }),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                let data = await res.json();
+                chat.innerHTML += `<b>AI:</b> ${data.response}<br><hr>`;
+            } catch (error) {
+                chat.innerHTML += `<b style="color:red;">Error:</b> Hakikisha 'ollama pull llama3' imekamilika.<br><hr>`;
+            }
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
